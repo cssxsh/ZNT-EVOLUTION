@@ -4,6 +4,7 @@ using System.Reflection;
 using BepInEx.Logging;
 using HarmonyLib;
 using JetBrains.Annotations;
+using UnityEngine;
 using ZNT.Evolution.Core.Asset;
 using ZNT.Evolution.Core.Editor;
 using BepInExLogger = BepInEx.Logging.Logger;
@@ -16,6 +17,10 @@ internal static class AnimationEventHandlerPatch
     private static readonly ManualLogSource Logger = BepInExLogger.CreateLogSource(nameof(AnimationEventHandler));
 
     private static readonly C5.HashedArrayList<MethodInfo> EventHandles = new();
+
+    private static readonly C5.HashedArrayList<GameObject> Detected = new();
+
+    private static readonly Collider2D[] Colliders = new Collider2D[50];
 
     [UsedImplicitly]
     internal static T GetAsset<T>(this tk2dSpriteAnimationFrame frame) where T : CustomAsset
@@ -111,20 +116,16 @@ internal static class AnimationEventHandlerPatch
         var position = controller.transform.position + point.position;
         var orientation = controller.transform.forward;
         var physic = asset.CreateGameObject(position: position).GetComponent<PhysicObjectBehaviour>();
-        physic.transform.localScale = orientation == UnityEngine.Vector3.back
-            ? new UnityEngine.Vector3(-1f, 1f, 1f)
-            : new UnityEngine.Vector3(1f, 1f, 1f);
+        physic.transform.localScale = orientation == Vector3.back ? new Vector3(-1f, 1f, 1f) : new Vector3(1f, 1f, 1f);
         physic.ExplosionParent = asset.AttachToParent ? controller.transform : null;
-        physic.IgnoreCollisions(controller.GetComponent<UnityEngine.Collider2D>(), true);
-        var sign = UnityEngine.Mathf.Sign(orientation.z);
+        physic.IgnoreCollisions(controller.GetComponent<Collider2D>(), true);
+        var sign = Mathf.Sign(orientation.z);
         var direction = physic.Physic.StartDirection;
         direction.x *= sign;
         physic.Physic.StartDirection = direction;
         physic.Physic.Body.angularVelocity = -asset.StartAngularVelocity * sign;
         physic.Physic.Throw();
     }
-
-    private static readonly C5.HashedArrayList<UnityEngine.GameObject> Detected = new();
 
     [UsedImplicitly]
     [Description("RegisterTriggerEvent:weapon_fire")]
@@ -161,7 +162,7 @@ internal static class AnimationEventHandlerPatch
             if (health)
             {
                 var distance = DetectionHelper.GetObjectDistance(parameters.Position, target.transform);
-                var time = UnityEngine.Mathf.Clamp01(distance / parameters.CharacterAsset.DamageRange);
+                var time = Mathf.Clamp01(distance / parameters.CharacterAsset.DamageRange);
                 var amount = damage * parameters.CharacterAsset.DamageFalloff.Evaluate(time);
                 health.ReceiveDamage(amount, controller.transform, parameters.CharacterAsset.DamageType);
             }
@@ -183,7 +184,7 @@ internal static class AnimationEventHandlerPatch
     [Description("RegisterTriggerEvent:boom")]
     public static void Boom(HumanAnimationController controller, tk2dSpriteAnimationFrame frame)
     {
-        if (controller.SharedAsset.ExplosionAssets.ElementAtOrDefault(frame.eventInt) is {} asset)
+        if (controller.SharedAsset.ExplosionAssets.ElementAtOrDefault(frame.eventInt) is { } asset)
         {
             asset.CreateGameObject(position: controller.transform.position);
         }
@@ -217,5 +218,22 @@ internal static class AnimationEventHandlerPatch
             .Spawn("AlertRelayerOneshot", controller.transform).GetComponent<AlertEffect>();
         effect.AlertRadius = frame.eventFloat;
         effect.Alerter = controller.gameObject;
+    }
+
+    [UsedImplicitly]
+    [Description("RegisterTriggerEvent:enemy")]
+    public static void Enemy(BaseAnimationController controller, tk2dSpriteAnimationFrame frame)
+    {
+        var count = Physics2D.OverlapCircleNonAlloc(
+            point: controller.transform.position,
+            radius: frame.eventFloat,
+            results: Colliders,
+            layerMask: LayerMask.GetMask("Zombie"));
+        for (var i = 0; i < count; i++)
+        {
+            var collider = Colliders[i];
+            if (collider.GetComponent<ZombieEditor>() is not { } editor) continue;
+            editor.ApplyEnemy();
+        }
     }
 }
