@@ -350,13 +350,13 @@
     * `useableInLevelEditor` : `bool`
     * `staticAnimation` : `bool`
     * `wrapMode` : `tk2dSpriteAnimationClip.WrapMode`
-        + `Loop`
-        + `LoopSection`
-        + `Once`
-        + `PingPong`
-        + `RandomFrame`
-        + `RandomLoop`
-        + `Single`
+        + `Loop` 普通循环
+        + `LoopSection` 分段循环，配合 `loopStart` 使用
+        + `Once` 单次
+        + `PingPong` 来回弹跳
+        + `RandomFrame` 随机静态帧
+        + `RandomLoop` 随机起点循环
+        + `Single` 单帧
 - `name` : `string` 精灵动画名称
 
 tk2dSpriteAnimationFrame:
