@@ -4,6 +4,7 @@ using System.Reflection;
 using HarmonyLib;
 using JetBrains.Annotations;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using ZNT.Evolution.Core.Editor;
@@ -46,7 +47,7 @@ public static class BaseComponentExtensions
         }
 
         [UsedImplicitly]
-        public T Event<T>(string name) where T : UnityEngine.Events.UnityEventBase
+        public T Event<T>(string name) where T : UnityEventBase
         {
             return Traverse.Create(component).Field("events").Field<T>(name).Value;
         }

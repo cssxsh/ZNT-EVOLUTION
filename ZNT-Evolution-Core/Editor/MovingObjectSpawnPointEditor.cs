@@ -16,7 +16,7 @@ public class MovingObjectSpawnPointEditor : Editor, IEditorOverride
 {
     private SpawnPoint Spawn => field ??= GetComponent<SpawnPoint>();
 
-    private static SortedDictionary<string, MovingObjectAsset> MovementAssets = new();
+    private static SortedDictionary<string, MovingObjectAsset> MovementAssets = new(System.StringComparer.Ordinal);
 
     public bool OverrideMemberUi(SelectionMenu menu, EditorComponent component, MemberInfo member)
     {

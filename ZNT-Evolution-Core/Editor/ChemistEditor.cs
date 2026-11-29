@@ -21,9 +21,9 @@ public class ChemistEditor : Editor, IActivable
     {
         if (!IsActive) return;
         var attacker = parameters.GetValue<Transform>("Attacker");
-        if (attacker.GetComponent<Health>() is not CharacterHealth { Character: {} zombie }) return;
+        if (attacker.GetComponent<Health>() is not CharacterHealth { Character: { } zombie }) return;
         if (zombie.CharacterType is not CharacterType.Zombie) return;
-        if (zombie.GetComponent<ZombieEditor>() is not {} editor) return;
+        if (zombie.GetComponent<ZombieEditor>() is not { } editor) return;
         editor.ApplyEnemy();
     }
 }

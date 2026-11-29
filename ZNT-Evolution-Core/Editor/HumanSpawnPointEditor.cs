@@ -13,7 +13,7 @@ namespace ZNT.Evolution.Core.Editor;
 [DisallowMultipleComponent]
 public class HumanSpawnPointEditor : CharacterSpawnPointEditor, IEditorOverride
 {
-    private static SortedDictionary<string, HumanAsset> HumanAssets = new();
+    private static SortedDictionary<string, HumanAsset> HumanAssets = new(System.StringComparer.Ordinal);
 
     public bool OverrideMemberUi(SelectionMenu menu, EditorComponent component, MemberInfo member)
     {

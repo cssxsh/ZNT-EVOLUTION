@@ -14,7 +14,7 @@ namespace ZNT.Evolution.Core.Editor;
 [DisallowMultipleComponent]
 public class ZombieSpawnPointEditor : CharacterSpawnPointEditor, IEditorOverride
 {
-    private static SortedDictionary<string, CharacterMutation> MutationAssets = new();
+    private static SortedDictionary<string, CharacterMutation> MutationAssets = new(System.StringComparer.Ordinal);
 
     public bool OverrideMemberUi(SelectionMenu menu, EditorComponent component, MemberInfo member)
     {

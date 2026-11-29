@@ -126,7 +126,7 @@ internal class ObjectConverter : CustomCreationConverter<UnityEngine.Object>
             attached.Clear();
             foreach (var frame in clip.frames)
             {
-                if (frame.spriteCollection?.spriteDefinitions.ElementAtOrDefault(frame.spriteId) is {} definition)
+                if (frame.spriteCollection?.spriteDefinitions.ElementAtOrDefault(frame.spriteId) is { } definition)
                 {
                     foreach (var point in definition.attachPoints)
                     {
