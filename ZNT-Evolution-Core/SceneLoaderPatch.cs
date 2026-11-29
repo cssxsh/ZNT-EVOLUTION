@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
 using BepInEx.Logging;
+using DG.Tweening;
 using HarmonyLib;
 using UIWidgets;
 using UnityEngine;
@@ -399,11 +400,16 @@ internal static class SceneLoaderPatch
         folder.SetSiblingIndex(4);
         folder.Find("Text").GetComponent<Text>().text = "FOLDER";
         folder.Find("Icon").GetComponent<Image>().sprite =
-            CustomAssetUtility.DeserializeObject<Sprite>("icon_Save : UnityEngine.Sprite");
+            CustomAssetUtility.DeserializeObject<Sprite>("icon_SaveAs : UnityEngine.Sprite");
         folder.GetComponent<Button>().OnClick(() =>
         {
             var path = $"{Application.persistentDataPath}/Users/{UserManager.UserId}/Custom Levels/Editor";
             System.Diagnostics.Process.Start(path);
+        });
+        DOVirtual.DelayedCall(1, () =>
+        {
+            folder.Find("Icon").GetComponent<Image>().sprite =
+                CustomAssetUtility.DeserializeObject<Sprite>("icon_SaveAs : UnityEngine.Sprite");
         });
     }
 
